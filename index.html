@@ -274,5 +274,31 @@ function exportUsage() {
 initUsageForm();
 renderDashboard();
 render();renderWorkflows();renderFavorites();
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  let refreshingForUpdate = false;
+
+  // Reload once when the newly installed worker takes control of this page.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshingForUpdate) return;
+    refreshingForUpdate = true;
+    location.reload();
+  });
+
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+    .then(registration => {
+      // Check for a newer deployment whenever the app is opened.
+      registration.update().catch(() => {});
+
+      // Check again when the user returns to the app or browser tab.
+      const checkForUpdate = () => {
+        if (document.visibilityState === 'visible') {
+          registration.update().catch(() => {});
+        }
+      };
+
+      document.addEventListener('visibilitychange', checkForUpdate);
+      window.addEventListener('focus', checkForUpdate);
+    })
+    .catch(() => {});
+}
 </script></body></html>
