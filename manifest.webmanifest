@@ -1,0 +1,9 @@
+{
+  "name": "AI HUB",
+  "short_name": "AI HUB",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#2563eb",
+  "description": "Catálogo curado de ferramentas de IA e workflows."
+}
