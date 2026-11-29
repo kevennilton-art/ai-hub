@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2563eb"><meta name="description" content="AI HUB: catálogo curado de ferramentas de inteligência artificial e workflows.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>AI HUB</title>
 <style>
 :root{--blue:#2563eb;--ink:#172033;--muted:#687386;--line:#e6eaf0;--bg:#f6f8fb;--card:#fff;--soft:#edf4ff}
@@ -23,6 +23,38 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 .empty{padding:30px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:15px}
 .note{font-size:11px;color:var(--muted);margin:18px 2px}.hero{background:linear-gradient(120deg,#eff5ff,#fff);border:1px solid #dce8ff;border-radius:18px;padding:17px;margin-bottom:18px}.hero strong{font-size:17px}.hero p{font-size:13px;color:var(--muted);margin:6px 0 0}
 @media(min-width:650px){main{padding:24px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}header{padding-left:24px;padding-right:24px}}
+
+/* Dashboard de uso */
+nav .navinner{grid-template-columns:repeat(5,1fr)}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.metric{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+.metric span{display:block;color:var(--muted);font-size:11px}
+.metric strong{display:block;font-size:23px;margin-top:4px;overflow-wrap:anywhere}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:14px 0}
+.panel h2{margin:0 0 12px;font-size:16px}
+.usage-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.usage-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.usage-form input,.usage-form select{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink)}
+.usage-form .wide{grid-column:1/-1}
+.usage-form button{grid-column:1/-1;border:0;background:var(--blue);color:#fff;border-radius:11px;padding:12px;font-weight:700}
+.period{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;color:var(--ink);max-width:145px}
+.bar-row{display:grid;grid-template-columns:minmax(75px,1fr) 1.5fr auto;gap:8px;align-items:center;margin:12px 0;font-size:12px}
+.bar-track{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue);border-radius:20px}
+.day-row{display:flex;align-items:center;gap:9px;margin:11px 0;font-size:12px}
+.day-row span:first-child{width:62px;color:var(--muted)}
+.day-row .bar-track{flex:1}
+.log-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.log-row:last-child{border-bottom:0}
+.log-row small{display:block;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.delete-log{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;color:#9b3030;flex-shrink:0}
+@media(min-width:650px){
+ .dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .usage-form{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .usage-form .wide{grid-column:span 2}
+ .usage-form button{grid-column:1/-1}
+}
+
 </style></head>
 <body><div class="app">
 <header><div class="top"><div class="brand">AI HUB</div><span class="tag">Seu centro de IA</span></div></header>
@@ -40,6 +72,47 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <h1>Workflows</h1><p class="sub">Receitas práticas que combinam as melhores ferramentas para cada etapa.</p>
 <div class="sectionhead"><h2>Escolha um objetivo</h2><span class="small">Passo a passo</span></div><div id="workflowList"></div>
 </section>
+
+<section id="dashboard" class="view">
+<h1>Meu uso de IA</h1>
+<p class="sub">Acompanhe quanto tempo você dedica a cada ferramenta.</p>
+<div class="sectionhead">
+  <h2>Resumo</h2>
+  <select id="usagePeriod" class="period" onchange="renderDashboard()">
+    <option value="7">Últimos 7 dias</option>
+    <option value="30">Últimos 30 dias</option>
+    <option value="all">Todo o período</option>
+  </select>
+</div>
+<div class="dashboard-grid">
+  <div class="metric"><span>Tempo registrado</span><strong id="usageMinutes">0 min</strong></div>
+  <div class="metric"><span>Sessões</span><strong id="usageSessions">0</strong></div>
+  <div class="metric"><span>IAs utilizadas</span><strong id="usageTools">0</strong></div>
+  <div class="metric"><span>Mais utilizada</span><strong id="usageTop" style="font-size:16px">Nenhuma</strong></div>
+</div>
+<div class="panel">
+  <h2>Registrar utilização</h2>
+  <form class="usage-form" id="usageForm" onsubmit="addUsage(event)">
+    <label>Inteligência artificial<select id="usageTool" required></select></label>
+    <label>Data<input id="usageDate" type="date" required></label>
+    <label>Tempo utilizado (min)<input id="usageDuration" type="number" min="1" max="1440" value="30" required></label>
+    <label>Número de sessões<input id="usageCount" type="number" min="1" max="100" value="1" required></label>
+    <label class="wide">Atividade (opcional)<input id="usageNote" type="text" maxlength="100" placeholder="Ex.: roteiro, estudos, programação"></label>
+    <button type="submit">＋ Registrar utilização</button>
+  </form>
+  <p class="note">Faça o registro ao terminar de usar uma IA. Os dados ficam salvos somente neste navegador e aparelho.</p>
+</div>
+<div class="panel"><h2>Uso por inteligência artificial</h2><div id="usageRanking" class="small">Ainda não há registros.</div></div>
+<div class="panel"><h2>Atividade diária</h2><div id="usageDays" class="small">Seus últimos dias aparecerão aqui.</div></div>
+<div class="panel">
+  <div class="sectionhead" style="margin:0 0 8px">
+    <h2>Histórico de registros</h2>
+    <button class="btn" type="button" onclick="exportUsage()">Exportar CSV</button>
+  </div>
+  <div id="usageHistory" class="small">Nenhum registro.</div>
+</div>
+</section>
+
 <section id="favorites" class="view">
 <h1>Favoritos</h1><p class="sub">Suas ferramentas salvas neste aparelho.</p><div class="grid" id="favoriteGrid"></div>
 </section>
@@ -50,6 +123,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 <nav><div class="navinner">
 <button class="navbtn active" data-view="home"><b>⌂</b>Início</button>
 <button class="navbtn" data-view="workflows"><b>⇢</b>Workflows</button>
+<button class="navbtn" data-view="dashboard"><b>▥</b>Painel</button>
 <button class="navbtn" data-view="favorites"><b>☆</b>Favoritos</button>
 <button class="navbtn" data-view="about"><b>ⓘ</b>Sobre</button>
 </div></nav></div>
@@ -83,7 +157,122 @@ function updateProgress(id){let done=JSON.parse(localStorage.getItem('aihub-prog
 function openWorkflow(id){let w=workflows.find(x=>x.id===id),done=JSON.parse(localStorage.getItem('aihub-progress-'+id)||'[]');$('sheet').innerHTML=`<button class="close" onclick="closeDetail()">×</button><span class="level">${esc(w.category)}</span><h2>${esc(w.title)}</h2><p>${esc(w.desc)}</p><div class="small" id="wf-count">${done.length} de ${w.steps.length} etapas concluídas</div><div style="height:7px;background:#edf0f5;border-radius:10px;margin:10px 0 20px"><div id="wf-bar" style="height:7px;width:${done.length/w.steps.length*100}%;background:#2563eb;border-radius:10px"></div></div>${w.steps.map((s,i)=>`<div class="step"><h4>Etapa ${i+1}: ${esc(s.tool)}</h4><p>${esc(s.task)}</p><div class="prompt" id="prompt-${id}-${i}">${esc(s.prompt)}</div><div class="actions"><button class="btn" onclick="copyPrompt('${id}',${i})">Copiar prompt</button><label class="btn"><input type="checkbox" style="margin-right:6px" ${done.includes(i)?'checked':''} onchange="markStep('${id}',${i},this.checked)"> Concluída</label></div></div>`).join('')}<p class="note">Você pode adaptar os prompts e abrir cada ferramenta pelo navegador. O workflow não executa ações nas IAs por você.</p>`;$('detail').classList.add('open')}
 function markStep(id,i,on){let done=JSON.parse(localStorage.getItem('aihub-progress-'+id)||'[]');done=on?[...new Set([...done,i])]:done.filter(x=>x!==i);localStorage.setItem('aihub-progress-'+id,JSON.stringify(done));$('wf-count').textContent=`${done.length} de ${workflows.find(x=>x.id===id).steps.length} etapas concluídas`;$('wf-bar').style.width=(done.length/workflows.find(x=>x.id===id).steps.length*100)+'%';updateProgress(id)}
 function copyPrompt(id,i){let w=workflows.find(x=>x.id===id);navigator.clipboard?.writeText(w.steps[i].prompt).then(()=>alert('Prompt copiado!')).catch(()=>alert('Não foi possível copiar automaticamente. Selecione o texto e copie.'))}
-document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));if(b.dataset.view==='favorites')renderFavorites()}));
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));if(b.dataset.view==='favorites')renderFavorites();if(b.dataset.view==='dashboard')renderDashboard()}));
+
+/* Registro local de uso das ferramentas de IA */
+const USAGE_KEY = 'aihub-usage-v1';
+let usageLogs = [];
+try { usageLogs = JSON.parse(localStorage.getItem(USAGE_KEY) || '[]'); } catch (_) { usageLogs = []; }
+
+function localISO(date = new Date()) {
+  const adjusted = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return adjusted.toISOString().slice(0, 10);
+}
+function initUsageForm() {
+  const select = $('usageTool');
+  if (!select) return;
+  select.innerHTML = tools.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  $('usageDate').value = localISO();
+}
+function saveUsage() {
+  localStorage.setItem(USAGE_KEY, JSON.stringify(usageLogs));
+}
+function addUsage(event) {
+  event.preventDefault();
+  const entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    tool: $('usageTool').value,
+    date: $('usageDate').value,
+    minutes: Number($('usageDuration').value),
+    sessions: Number($('usageCount').value),
+    note: $('usageNote').value.trim()
+  };
+  if (!entry.tool || !entry.date || !Number.isFinite(entry.minutes) || entry.minutes < 1 ||
+      !Number.isFinite(entry.sessions) || entry.sessions < 1) return;
+  usageLogs.push(entry);
+  saveUsage();
+  $('usageNote').value = '';
+  renderDashboard();
+}
+function removeUsage(id) {
+  if (!confirm('Excluir este registro de uso?')) return;
+  usageLogs = usageLogs.filter(item => item.id !== id);
+  saveUsage();
+  renderDashboard();
+}
+function renderDashboard() {
+  if (!$('usageRanking')) return;
+  const range = $('usagePeriod').value;
+  const today = localISO();
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - (range === 'all' ? 36500 : Number(range) - 1));
+  const start = localISO(cutoff);
+  const logs = usageLogs.filter(item => item.date <= today && (range === 'all' || item.date >= start));
+  const totalMinutes = logs.reduce((sum, item) => sum + item.minutes, 0);
+  const totalSessions = logs.reduce((sum, item) => sum + item.sessions, 0);
+  const byTool = {};
+  logs.forEach(item => {
+    if (!byTool[item.tool]) byTool[item.tool] = { minutes: 0, sessions: 0 };
+    byTool[item.tool].minutes += item.minutes;
+    byTool[item.tool].sessions += item.sessions;
+  });
+  const ranked = Object.entries(byTool).sort((a, b) => b[1].minutes - a[1].minutes);
+  const topTool = ranked.length ? (tools.find(t => t.id === ranked[0][0])?.name || 'Outra IA') : 'Nenhuma';
+  $('usageMinutes').textContent = totalMinutes >= 60
+    ? `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}min`
+    : `${totalMinutes} min`;
+  $('usageSessions').textContent = totalSessions;
+  $('usageTools').textContent = ranked.length;
+  $('usageTop').textContent = topTool;
+
+  const maxMinutes = Math.max(1, ...ranked.map(row => row[1].minutes));
+  $('usageRanking').innerHTML = ranked.length ? ranked.map(([id, values]) => {
+    const tool = tools.find(item => item.id === id);
+    return `<div class="bar-row"><span>${esc(tool?.name || id)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${values.minutes / maxMinutes * 100}%"></div></div>
+      <b>${values.minutes} min</b></div>`;
+  }).join('') : 'Ainda não há registros para este período.';
+
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+    const key = localISO(date);
+    days.push({
+      label: date.toLocaleDateString('pt-BR', { weekday: 'short' }),
+      minutes: logs.filter(item => item.date === key).reduce((sum, item) => sum + item.minutes, 0)
+    });
+  }
+  const dayMax = Math.max(1, ...days.map(day => day.minutes));
+  $('usageDays').innerHTML = days.map(day => `<div class="day-row"><span>${day.label}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${day.minutes / dayMax * 100}%"></div></div>
+    <b>${day.minutes} min</b></div>`).join('');
+
+  const history = [...logs].sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+  $('usageHistory').innerHTML = history.length ? history.map(item => {
+    const tool = tools.find(t => t.id === item.tool);
+    const date = item.date.split('-').reverse().join('/');
+    return `<div class="log-row"><div><b>${esc(tool?.name || item.tool)}</b>
+      <small>${date} · ${item.minutes} min · ${item.sessions} sessão(ões)${item.note ? ' · ' + esc(item.note) : ''}</small>
+      </div><button class="delete-log" type="button" onclick="removeUsage('${item.id}')">Excluir</button></div>`;
+  }).join('') : 'Nenhum registro neste período.';
+}
+function exportUsage() {
+  const rows = [['Data', 'Ferramenta', 'Minutos', 'Sessoes', 'Atividade'],
+    ...usageLogs.map(item => [item.date, tools.find(t => t.id === item.tool)?.name || item.tool,
+      item.minutes, item.sessions, item.note || ''])];
+  const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(';')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ai-hub-uso-ias.csv';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+initUsageForm();
+renderDashboard();
 render();renderWorkflows();renderFavorites();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

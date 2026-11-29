@@ -1,9 +1,25 @@
 {
   "name": "AI HUB",
   "short_name": "AI HUB",
-  "start_url": "./index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f6f8fb",
   "theme_color": "#2563eb",
-  "description": "Catálogo curado de ferramentas de IA e workflows."
+  "description": "Catálogo de ferramentas de inteligência artificial, workflows e painel de uso.",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
